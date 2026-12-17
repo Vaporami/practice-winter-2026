@@ -3,3 +3,9 @@ export async function fetchTables() {
   const data = await response.json();
   return data["tables"];
 }
+
+export async function fetchTableAttributes(table) {
+  const response = await fetch(`/fetch-table-attributes?table=${table}`);
+  const data = await response.json();
+  return data;
+}
