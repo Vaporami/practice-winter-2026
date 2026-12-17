@@ -12,15 +12,18 @@
   </head>
 
   <body>
+    <div id="div-title">
+      <span id="span-title">СТ-склад</span>
+    </div>
     <div id="div-btns">
-      <button type="button" class="btn" id="btn-create-table">Создать новую таблицу</button>
-      <button type="button" class="btn" id="btn-update-table">Изменить таблицу</button>
-      <button type="button" class="btn" id="btn-delete-table">Удалить таблицу</button>
       <button type="button" class="btn" id="btn-add-row">Добавить запись</button>
       <button type="button" class="btn" id="btn-upd-row">Обновить запись</button>
       <button type="button" class="btn" id="btn-del-row">Удалить запись</button>
       <button type="button" class="btn" id="btn-get-row">Найти запись</button>
     </div>
+
+
+    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
   </body>
   
 </html>

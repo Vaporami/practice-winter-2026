@@ -1,6 +1,10 @@
+* {
+  font-family: Ubuntu;
+}
 body {
   background-color: #045959;
 }
+
 .btn {
   min-width: 100px;
   min-height: 50px;

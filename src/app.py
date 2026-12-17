@@ -1,11 +1,34 @@
-from flask import Flask, render_template, jsonify
-import sqlalchemy as sqlal
+from flask import Flask, render_template, jsonify, request
+import sqlite3 as sql
 
 app = Flask(__name__)
 
 @app.route("/")
 def index():
     return render_template("index.html")
+
+@app.route("/fetch-tables")
+def fetch_tables():
+    ret = {"tables": []}
+
+    rows = None
+    with sql.connect("testing.db") as con:
+        cur = con.cursor()
+        query = "SELECT name FROM pragma_table_list WHERE type = 'table' AND name NOT GLOB 'sqlite_*';"
+        cur.execute(query)
+        rows = cur.fetchall()
+        cur.close()
+
+    for row in rows:
+        ret["tables"].append(row[0])
+
+    print(ret)
+    return jsonify(ret)
+
+
+@app.route("/add-row-page")
+def add_row_page():
+    return render_template("add-row.html")
 
 if __name__ == "__main__":
     app.run(port = 5000)

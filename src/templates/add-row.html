@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>СТ-склад</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/add-row.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+    <div id="div-title">
+      <span id="span-title">Новая запись</span>
+    </div>
+    <div id="div-main">
+      <select id="slct-table" class="slct">
+      </select>
+    </div>
+
+
+    <script type="module" src="{{ url_for('static', filename='js/shared.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/add-row.js') }}"></script>
+  </body>
+  
+</html>
