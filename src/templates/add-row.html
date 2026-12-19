@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <title>СТ-склад</title>
+    <title>СТ-склад | Новая запись</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/add-row.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
@@ -17,8 +17,10 @@
     </div>
     <div id="div-main">
       <select id="slct-table" class="slct">
-        <option value="NONE">Выберите таблицу</option>
       </select>
+
+      <button type="button" id="btn-add-row">Добавить запись</button>
+
       <div id="div-txtbxs">
       </div>
     </div>
