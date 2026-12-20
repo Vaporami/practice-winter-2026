@@ -1,0 +1,63 @@
+CREATE TABLE place (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, is_occupied INTEGER NOT NULL);
+CREATE TABLE nut 
+(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+place INTEGER UNIQUE NOT NULL,
+thread_dia FLOAT NOT NULL,
+pitch FLOAT NOT NULL,
+strength_class TEXT NOT NULL,
+FOREIGN KEY (place) REFERENCES place(id));
+CREATE TABLE gear (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+place INTEGER UNIQUE NOT NULL,
+module FLOAT NOT NULL,
+tooth_count INTEGER NOT NULL,
+material TEXT NOT NULL,
+FOREIGN KEY (place) REFERENCES place(id));
+CREATE TABLE washer (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+place INTEGER UNIQUE NOT NULL,
+inner_dia FLOAT NOT NULL,
+thickness FLOAT NOT NULL,
+material TEXT NOT NULL,
+FOREIGN KEY (place) REFERENCES place(id));
+CREATE TRIGGER create_place_gear BEFORE INSERT ON gear WHEN (SELECT COUNT(place.id) FROM place WHERE place.id = new.place) == 0 BEGIN
+INSERT INTO place (id, is_occupied) VALUES (NEW.place, 1); END;
+CREATE TRIGGER check_place_gear BEFORE INSERT ON gear WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 1 BEGIN
+SELECT RAISE(ROLLBACK, 'The given place is occupied. Please, choose a different, free one.'); END;
+CREATE TRIGGER check_place_nut BEFORE INSERT ON nut WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 1 BEGIN
+SELECT RAISE(ROLLBACK, 'The given place is occupied. Please, choose a different, free one.'); END;
+CREATE TRIGGER occupy_place_gear AFTER INSERT ON gear WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 0 BEGIN
+UPDATE place SET is_occupied = 1 WHERE place.id = new.place; END;
+CREATE TRIGGER free_place_gear AFTER DELETE ON gear WHEN (SELECT place.is_occupied FROM place WHERE place.id = old.place) = 1 BEGIN
+UPDATE place SET is_occupied = 0 WHERE place.id = old.place; END;
+CREATE TRIGGER create_place_nut BEFORE INSERT ON nut WHEN (SELECT COUNT(place.id) FROM place WHERE place.id = new.place) == 0 BEGIN
+INSERT INTO place (id, is_occupied) VALUES (NEW.place, 1); END;
+CREATE TRIGGER occupy_place_nut AFTER INSERT ON nut WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 0 BEGIN
+UPDATE place SET is_occupied = 1 WHERE place.id = new.place; END;
+CREATE TRIGGER free_place_nut AFTER DELETE ON nut WHEN (SELECT place.is_occupied FROM place WHERE place.id = old.place) = 1 BEGIN
+UPDATE place SET is_occupied = 0 WHERE place.id = old.place; END;
+CREATE TRIGGER create_place_washer BEFORE INSERT ON washer WHEN (SELECT COUNT(place.id) FROM place WHERE place.id = new.place) == 0 BEGIN
+INSERT INTO place (id, is_occupied) VALUES (NEW.place, 1); END;
+CREATE TRIGGER occupy_place_washer AFTER INSERT ON washer WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 0 BEGIN
+UPDATE place SET is_occupied = 1 WHERE place.id = new.place; END;
+CREATE TRIGGER free_place_washer AFTER DELETE ON washer WHEN (SELECT place.is_occupied FROM place WHERE place.id = old.place) = 1 BEGIN
+UPDATE place SET is_occupied = 0 WHERE place.id = old.place; END;
+CREATE TRIGGER check_place_washer BEFORE INSERT ON washer WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 1 BEGIN
+SELECT RAISE(ROLLBACK, 'The given place is occupied. Please, choose a different, free one.'); END;
+
+CREATE TRIGGER create_place_gear_upd BEFORE UPDATE OF place ON gear WHEN (SELECT COUNT(place.id) FROM place WHERE place.id = new.place) == 0 BEGIN
+INSERT INTO place (id, is_occupied) VALUES (NEW.place, 1); END;
+CREATE TRIGGER check_place_gear_upd BEFORE UPDATE OF place ON gear WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 1 BEGIN
+SELECT RAISE(ROLLBACK, 'The given place is occupied. Please, choose a different, free one.'); END;
+CREATE TRIGGER occupy_place_gear_upd AFTER UPDATE OF place ON gear WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 0 BEGIN
+UPDATE place SET is_occupied = 1 WHERE place.id = new.place; UPDATE place SET is_occupied = 0 WHERE place.id = old.place; END;
+CREATE TRIGGER create_place_nut_upd BEFORE UPDATE OF place ON nut WHEN (SELECT COUNT(place.id) FROM place WHERE place.id = new.place) == 0 BEGIN
+INSERT INTO place (id, is_occupied) VALUES (NEW.place, 1); END;
+CREATE TRIGGER check_place_nut_upd BEFORE UPDATE OF place ON nut WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 1 BEGIN
+SELECT RAISE(ROLLBACK, 'The given place is occupied. Please, choose a different, free one.'); END;
+CREATE TRIGGER occupy_place_nut_upd AFTER UPDATE OF place ON nut WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 0 BEGIN
+UPDATE place SET is_occupied = 1 WHERE place.id = new.place; UPDATE place SET is_occupied = 0 WHERE place.id = old.place; END;
+CREATE TRIGGER create_place_washer_upd BEFORE UPDATE OF place ON washer WHEN (SELECT COUNT(place.id) FROM place WHERE place.id = new.place) == 0 BEGIN
+INSERT INTO place (id, is_occupied) VALUES (NEW.place, 1); END;
+CREATE TRIGGER check_place_washer_upd BEFORE UPDATE OF place ON washer WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 1 BEGIN
+SELECT RAISE(ROLLBACK, 'The given place is occupied. Please, choose a different, free one.'); END;
+CREATE TRIGGER occupy_place_washer_upd AFTER UPDATE OF place ON washer WHEN (SELECT place.is_occupied FROM place WHERE place.id = new.place) = 0 BEGIN
+UPDATE place SET is_occupied = 1 WHERE place.id = new.place; UPDATE place SET is_occupied = 0 WHERE place.id = old.place; END;

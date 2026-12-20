@@ -1,0 +1,14 @@
+INSERT INTO 'place' ('is_occupied') VALUES
+(0), (0), (0), (0), (0), (0), (0), 
+(0), (0), (0), (0), (0), (0), (0), 
+(0), (0), (0), (0), (0), (0), (0); 
+INSERT INTO 'gear' ('place', 'module', 'tooth_count', 'material') VALUES
+(1, 2.2, 20, 'silver'),
+(2, 2.2, 21, 'iron');
+INSERT INTO 'washer' ('place', 'inner_dia', 'thickness', 'material') VALUES
+(5, 12.2, 12.2, 'iron'),
+(6, 13.23, 3.6, 'cotton');
+INSERT INTO 'nut' ('place', 'thread_dia', 'pitch', 'strength_class') VALUES
+(9, 12.2, 12.2, '5'),
+(10, 13.23, 3.6, '2');
+

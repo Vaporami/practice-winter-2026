@@ -3,6 +3,7 @@ import sqlite3 as sql
 
 app = Flask(__name__)
 DB = "database.db"
+SQLTYPE_TO_CASTER = { "FLOAT": float, "INTEGER": int, "TEXT": str }
 
 @app.route("/")
 def index(dry = False):
@@ -25,7 +26,6 @@ def fetch_tables(dry = False):
     for row in rows:
         ret["tables"].append(row[0])
 
-    print(f"fetch_tables(): {ret}")
     if dry:
         return ret
     return jsonify(ret)
@@ -38,8 +38,7 @@ def fetch_table_attributes(dry = False):
     with sql.connect(DB) as con:
         cur = con.cursor()
         table = request.args.get("table")
-        query = "SELECT name, type FROM pragma_table_info(?) WHERE cid > 0 ORDER BY cid;"
-        print(f"fetch_table_attributes(): table: {table}")
+        query = "SELECT name, type FROM pragma_table_info(?) ORDER BY cid;"
         cur.execute(query, (table,))
         rows = cur.fetchall()
 
@@ -48,10 +47,21 @@ def fetch_table_attributes(dry = False):
     for row in rows:
         ret[row[0]] = row[1]
 
-    print(f"fetch_table_attributes(): ret: {ret}")
     if dry:
         return ret
     return jsonify(ret)
+
+@app.route("/fetch-table-data")
+def fetch_table_data(dry = False):
+    table = request.args.get("table")
+    with sql.connect(DB) as con:
+        cur = con.cursor()
+        cur.execute(f"SELECT * FROM \'{table}\' ORDER BY id;")
+        ret = { "data": cur.fetchall() }
+    if dry:
+        return ret
+    return jsonify(ret)
+    
 
 @app.route("/add-row-page")
 def add_row_page(dry = False):
@@ -69,9 +79,10 @@ def add_row_page_add(table, values, cursor):
     attrs = tuple([row[0] for row in rows])
     types = tuple([row[1] for row in rows])
     
-    sqltype_to_caster = { "FLOAT": float, "INTEGER": int, "TEXT": str }
     for i in range(len(values)):
-        values[i] = sqltype_to_caster[types[i]](values[i])
+        # здесь можно ошибиться при приведении типов (типо пытаемся привести 3.14 к целому)
+        # это нужно покрыть (вернуть клиенту ошибку на страницу)
+        values[i] = SQLTYPE_TO_CASTER[types[i]](values[i])
     values = tuple(values)
     
         
@@ -96,6 +107,54 @@ def add_row_page_add_wrapper(dry = False):
         cur = con.cursor()
         cur.execute("PRAGMA foreign_keys = ON;")
         result = add_row_page_add(table, values, cur)
+        cur.close()
+    if dry:
+        return result
+    return jsonify(result)
+
+@app.route("/upd-row-page")
+def upd_row_page(dry = False):
+    if dry:
+        return "upd-row.html"
+    return render_template("upd-row.html")
+
+def upd_row_page_upd(table, attribute, id, value, cursor):
+    result = { "success": True, "msg": "Success!" }
+    
+    query = "SELECT type FROM pragma_table_info(?) WHERE name = ? ORDER BY cid;"
+    cursor.execute(query, (table, attribute,))
+    
+    type = cursor.fetchall()[0][0]
+    caster = SQLTYPE_TO_CASTER[type]
+    
+    value = caster(value)
+    id = int(id)
+    
+    query = f"UPDATE \'{table}\' SET \'{attribute}\' = ? WHERE id = ?;"
+    try:
+        cursor.execute(query, (value, id,))
+    except (sql.IntegrityError, sql.OperationalError) as e:
+        print(str(e))
+        result["success"] = False
+        result["msg"] = str(e)
+    else:
+        cursor.connection.commit()
+    return result
+    
+
+@app.route("/upd-row-page/upd", methods = ["POST"])
+def upd_row_page_upd_wrapper(dry = False):
+    req_dict = request.get_json()
+    
+    table = req_dict["table"]
+    attribute = req_dict["attribute"]
+    id = req_dict["id"]
+    value = req_dict["value"]
+    
+    with sql.connect(DB) as con:
+        cur = con.cursor()
+        cur.execute("PRAGMA foreign_keys = ON;")
+        result = upd_row_page_upd(table, attribute, id, value, cur)
         cur.close()
     if dry:
         return result

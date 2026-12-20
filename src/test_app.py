@@ -26,3 +26,23 @@ def test_add_row_page_add(ram_db_cur):
 ])
 def test_add_row_page_add_err(table, values, ram_db_cur):
     assert app.add_row_page_add(table, values, ram_db_cur)["success"] == False
+
+@pytest.mark.parametrize("table, attribute, id, value", [
+    ("gear", "place", "0", "151"),
+    ("washer", "inner_dia", "1", "15.5"),
+    ("nut", "pitch", "0", "5.543"),
+    ("gear", "material", "1", "bronze")
+])
+def test_upd_row_page_upd(table, attribute, id, value, ram_db_cur):
+    assert app.upd_row_page_upd(table, attribute, id, value, ram_db_cur)["success"] == True
+    
+@pytest.mark.parametrize("table, attribute, id, value", [
+    ("gear", "place", "1", "5"),
+    ("gear", "place", "2", "9"),
+    ("washer", "place", "1", "2"),
+    ("washer", "place", "2", "10"),
+    ("nut", "place", "1", "1"),
+    ("nut", "place", "2", "5")
+])
+def test_upd_row_page_upd_err(table,  attribute, id, value, ram_db_cur):
+    assert app.upd_row_page_upd(table, attribute, id, value, ram_db_cur)["success"] == False

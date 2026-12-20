@@ -1,23 +1,14 @@
-import { fetchTables, fetchTableAttributes } from './shared.js';
+import { fillWithOptions, fetchTables, fetchTableAttributes } from './shared.js';
 
 const slctTable = document.getElementById('slct-table');
 const btnAddRow = document.getElementById('btn-add-row');
 const tables = await fetchTables()
 fillWithOptions(slctTable, tables);
 
-slctTable.addEventListener('change', onSlctTableChange);
+slctTable.addEventListener('change', (e) => onSlctTableChange(e.target));
 btnAddRow.addEventListener('click', onBtnAddRowClick);
 
-onSlctTableChange()
-
-function fillWithOptions(select, values) {
-  for (let i = 0; i < values.length; i++) {
-    const option = document.createElement('option');
-    option.value = values[i];
-    option.textContent = values[i];
-    select.appendChild(option);
-  }
-}
+onSlctTableChange(slctTable)
 
 async function createAttributesInputs(attrNameToType) {
   const typeToPlaceholder = {
@@ -52,12 +43,10 @@ async function createAttributesInputs(attrNameToType) {
   }
 }
 
-async function onSlctTableChange() {
-  if (slctTable.value !== 'NONE') {
-    console.log('Slct value changed!');
-    const attrNameToType = await fetchTableAttributes(slctTable.value);
-    createAttributesInputs(attrNameToType);
-  }
+async function onSlctTableChange(slct) {
+  console.log('Slct value changed!');
+  const attrNameToType = await fetchTableAttributes(slct.value, false);
+  createAttributesInputs(attrNameToType);
 }
 
 async function onBtnAddRowClick() {

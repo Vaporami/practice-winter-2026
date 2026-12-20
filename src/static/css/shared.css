@@ -15,3 +15,13 @@ body {
 .btn:hover {
   cursor: pointer;
 }
+
+table {
+  border-collapse: collapse;
+  border: 2px solid black;
+}
+
+table th, table td {
+  padding: 5px;
+  border: 2px solid black;
+}
