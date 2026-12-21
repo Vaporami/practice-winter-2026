@@ -70,7 +70,7 @@ def add_row_page(dry = False):
     return render_template("add-row.html")
 
 def add_row_page_add(table, values, cursor):
-    result = { "success": True, "msg": False }
+    result = { "success": True, "msg": "Успех!" }
     
     query = "SELECT name, type FROM pragma_table_info(?) WHERE cid > 0 ORDER BY cid;"
     cursor.execute(query, (table,))
@@ -85,8 +85,9 @@ def add_row_page_add(table, values, cursor):
         values[i] = SQLTYPE_TO_CASTER[types[i]](values[i])
     values = tuple(values)
     
-        
-    query = f"INSERT INTO {table} {str(attrs)} VALUES {str(values)};"
+    attrs_to_insert = str(attrs) if len(attrs) > 1 else f"({attrs[0]})"
+    values_to_insert = str(values) if len(values) > 1 else f"({values[0]})"
+    query = f"INSERT INTO {table} {attrs_to_insert} VALUES {values_to_insert};"
     print(f"add_row_page_add: query: {query}")
     try: 
         cursor.execute(query)
@@ -119,13 +120,13 @@ def upd_row_page(dry = False):
     return render_template("upd-row.html")
 
 def upd_row_page_upd(table, attribute, id, value, cursor):
-    result = { "success": True, "msg": "Success!" }
+    result = { "success": True, "msg": "Успех!" }
     
     query = "SELECT type FROM pragma_table_info(?) WHERE name = ? ORDER BY cid;"
     cursor.execute(query, (table, attribute,))
     
-    type = cursor.fetchall()[0][0]
-    caster = SQLTYPE_TO_CASTER[type]
+    sqltype = cursor.fetchall()[0][0]
+    caster = SQLTYPE_TO_CASTER[sqltype]
     
     value = caster(value)
     id = int(id)
@@ -135,6 +136,7 @@ def upd_row_page_upd(table, attribute, id, value, cursor):
         cursor.execute(query, (value, id,))
     except (sql.IntegrityError, sql.OperationalError) as e:
         print(str(e))
+        print(type(e))
         result["success"] = False
         result["msg"] = str(e)
     else:
@@ -159,7 +161,59 @@ def upd_row_page_upd_wrapper(dry = False):
     if dry:
         return result
     return jsonify(result)
+
+@app.route("/get-row-page")
+def get_row_page(dry = False):
+    if dry:
+        return "get-row.html"
+    return render_template("get-row.html")
+
+def get_row_page_get(table, attribute, value, cursor):
+    result = { "success": True, "msg": "Успех!", "rows": None }
+    
+    query = "SELECT type FROM pragma_table_info(?) WHERE name = ? ORDER BY cid;"
+    cursor.execute(query, (table, attribute,))
+    
+    sqltype = cursor.fetchall()[0][0]
+    caster = SQLTYPE_TO_CASTER[sqltype]
+    
+    value = caster(value)
+    
+    query = f"SELECT * FROM {table} WHERE {attribute} = (?)"
+    try:
+        cursor.execute(query, (value,))
+    except (sql.IntegrityError, sql.OperationalError) as e:
+        print(str(e))
+        print(type(e))
+        result["success"] = False
+        result["msg"] = str(e)
+    
+    rows = cursor.fetchall()
+    
+    if len(rows) == 0:
+        result["msg"] = "Ничего не было найдено!"
+    else:
+        result["rows"] = rows
         
+    return result
+
+@app.route("/get-row-page/get", methods = ["POST"])
+def get_row_page_get_wrapper(dry = False):
+    req_dict = request.get_json()
+    
+    table = req_dict["table"]
+    attribute = req_dict["attribute"]
+    value = req_dict["value"]
+    
+    with sql.connect(DB) as con:
+        cur = con.cursor()
+        cur.execute("PRAGMA foreign_keys = ON;")
+        result = get_row_page_get(table, attribute, value, cur)
+        cur.close()
+    
+    if dry:
+        return result
+    return jsonify(result)
 
 if __name__ == "__main__":
     app.json.sort_keys = False

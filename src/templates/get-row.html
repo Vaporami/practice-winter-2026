@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>СТ-склад | Найти запись</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/get-row.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+    <div id="div-title">
+      <span id="span-title">Найти запись</span>
+    </div>
+    <div id="div-main">
+      <select id="slct-table"></select>
+      <select id="slct-attribute"></select>
+      <input id="txtbx-value-to-find" placeholder="Введите искомое значение заданного атибута"/>
+      <button type="button" id="btn-get-row">Найти запись</button>
+      <div id="div-view">
+      </div>
+    </div>
+
+
+    <script type="module" src="{{ url_for('static', filename='js/shared.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/get-row.js') }}"></script>
+  </body>
+  
+</html>

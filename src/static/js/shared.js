@@ -7,6 +7,67 @@ export function fillWithOptions(select, values) {
   }
 }
 
+export function createNotification(result, div) {
+  const spn = document.createElement('span');
+  spn.id = 'spn-notification';
+  spn.classList.add('notification');
+
+  if (result.success) {
+    spn.classList.add('success');
+    spn.textContent = `Успех!`;
+  } else {
+    spn.classList.add('error');
+    spn.textContent = `Ошибка! ${result.msg}`;
+  }
+  div.appendChild(spn);
+}
+
+export function createView(attrNames, rows, div) {
+  div.replaceChildren();
+
+  const table = document.createElement('table');
+  table.id = 'tbl-view';
+  table.classList.add('view');
+
+  const thead = document.createElement('thead');
+  thead.id = 'thd-view';
+  thead.classList.add('view');
+
+  const theadTr = document.createElement('tr');
+  theadTr.id = 'thd-tr-view';
+  theadTr.classList.add('view');
+
+  for (let i = 0; i < attrNames.length; i++) {
+    const th = document.createElement('th');
+    th.id = `thd-tr-th-${i}-view`;
+    th.classList.add('view');
+    th.textContent = attrNames[i];
+    theadTr.appendChild(th);
+  }
+  thead.appendChild(theadTr);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  tbody.id = 'tbd-view';
+  tbody.classList.add('view');
+
+  for (let i = 0; i < rows.length; i++) {
+    const tbodyTr = document.createElement('tr');
+    tbodyTr.id = 'tbd-tr-view';
+    tbodyTr.classList.add('view');
+    for (let j = 0; j < rows[i].length; j++) {
+      const td = document.createElement('td');
+      td.id = `tbd-tr-${i}-td-${j}-view`;
+      td.classList.add('view');
+      td.textContent = rows[i][j];
+      tbodyTr.appendChild(td);
+    }
+    tbody.appendChild(tbodyTr);
+  }
+  table.appendChild(tbody);
+  div.appendChild(table);
+}
+
 export async function fetchTables() {
   const response = await fetch('/fetch-tables');
   const data = await response.json();
@@ -14,11 +75,14 @@ export async function fetchTables() {
   return data.tables;
 }
 
-export async function fetchTableAttributes(table, includeId = true) {
+export async function fetchTableAttributes(table, includeId = true, onlyNames = false) {
   const response = await fetch(`/fetch-table-attributes?table=${table}`);
-  const data = await response.json();
+  let data = await response.json();
   if (!includeId) {
     delete data.id;
+  }
+  if (onlyNames) {
+    data = Object.keys(data)
   }
   console.log(data)
   return data;

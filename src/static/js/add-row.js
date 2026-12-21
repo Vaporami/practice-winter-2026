@@ -1,4 +1,4 @@
-import { fillWithOptions, fetchTables, fetchTableAttributes } from './shared.js';
+import { fillWithOptions, fetchTables, fetchTableAttributes, createNotification } from './shared.js';
 
 const slctTable = document.getElementById('slct-table');
 const btnAddRow = document.getElementById('btn-add-row');
@@ -51,10 +51,11 @@ async function onSlctTableChange(slct) {
 
 async function onBtnAddRowClick() {
   const txtbxs = document.querySelectorAll('.attribute');
-  console.log(`txtbxs.length ${txtbxs.length}`)
   const chosenTable = slctTable.value;
   const reqBody = {'table': chosenTable, 'values': []};
+
   let isFilledFully = true;
+
   for (let i = 0; i < txtbxs.length; i++) {
     const id = String(txtbxs[i].id);
     const value = txtbxs[i].value;
@@ -72,19 +73,9 @@ async function onBtnAddRowClick() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(reqBody)
     });
-    document.querySelector('#div-main #spn-notification')?.remove();
+    
     const data = await response.json();
-    const divMain = document.querySelector('#div-main');
-    const spn = document.createElement('span');
-    spn.id = 'spn-notification';
-    spn.classList.add('notification');
-    if (data.success) {
-      spn.classList.add('success');
-      spn.textContent = `Success!`;
-    } else {
-      spn.classList.add('error');
-      spn.textContent = `Error! ${data.msg}`;
-    }
-    divMain.appendChild(spn);
+    document.querySelector('#div-main #spn-notification')?.remove();
+    createNotification(data, document.querySelector('#div-main'));
   }
 }
