@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>СТ-склад | Удалить запись</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/del-row.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+    <div id="div-title">
+      <span id="span-title">Удалить запись</span>
+    </div>
+    <div id="div-main">
+      <select id="slct-table"></select>
+      <input type="text" id="txtbx-row-id" placeholder="ID записи, которую желаете удалить"/>
+      <button type="button" id="btn-del-row">Удалить запись</button>
+      <div id="div-view">
+      </div>
+    </div>
+
+
+    <script type="module" src="{{ url_for('static', filename='js/shared.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/del-row.js') }}"></script>
+  </body>
+  
+</html>

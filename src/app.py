@@ -4,6 +4,11 @@ import sqlite3 as sql
 app = Flask(__name__)
 DB = "database.db"
 SQLTYPE_TO_CASTER = { "FLOAT": float, "INTEGER": int, "TEXT": str }
+SQLTYPE_TO_HUMAN = {
+    "FLOAT": "Число с плавающей точкой",
+    "INTEGER": "Целочисленное значение",
+    "TEXT": "Текстовое значение (строка)"
+}
 
 @app.route("/")
 def index(dry = False):
@@ -80,20 +85,22 @@ def add_row_page_add(table, values, cursor):
     types = tuple([row[1] for row in rows])
     
     for i in range(len(values)):
-        # здесь можно ошибиться при приведении типов (типо пытаемся привести 3.14 к целому)
-        # это нужно покрыть (вернуть клиенту ошибку на страницу)
-        values[i] = SQLTYPE_TO_CASTER[types[i]](values[i])
+        caster = SQLTYPE_TO_CASTER[types[i]]
+        try:
+            values[i] = caster(values[i])
+        except (ValueError, TypeError) as e:
+            result["success"] = False
+            result["msg"] = f"Заданное значение атрибута \"{attrs[i]}\" не соответствует его типу \"{SQLTYPE_TO_HUMAN[types[i]]}\"."
+            return result
+        
     values = tuple(values)
     
     attrs_to_insert = str(attrs) if len(attrs) > 1 else f"({attrs[0]})"
     values_to_insert = str(values) if len(values) > 1 else f"({values[0]})"
     query = f"INSERT INTO {table} {attrs_to_insert} VALUES {values_to_insert};"
-    print(f"add_row_page_add: query: {query}")
     try: 
         cursor.execute(query)
     except (sql.IntegrityError, sql.OperationalError) as e:
-        print(str(e))
-        print(type(e))
         result["success"] = False
         result["msg"] = str(e)
         
@@ -102,16 +109,35 @@ def add_row_page_add(table, values, cursor):
 @app.route("/add-row-page/add", methods = ["POST"])
 def add_row_page_add_wrapper(dry = False):
     req_dict = request.get_json()
+    
     table = req_dict["table"]
     values = req_dict["values"]
+    
     with sql.connect(DB) as con:
         cur = con.cursor()
         cur.execute("PRAGMA foreign_keys = ON;")
         result = add_row_page_add(table, values, cur)
         cur.close()
+        
     if dry:
         return result
     return jsonify(result)
+
+def check_if_exists(table, id, cursor):
+    result = { "success": True, "msg": f"Запись с id = {id} существует!" }
+    
+    query = f"SELECT * FROM '{table}' WHERE id = ?;"
+    try: 
+        cursor.execute(query, (id,))
+    except (sql.IntegrityError, sql.OperationalError) as e:
+        result["success"] = False
+        result["msg"] = str(e)
+    else:
+        rows = cursor.fetchall()
+        if len(rows) == 0:
+            result["success"] = False
+            result["msg"] = f"Запись с id = {id} не была найдена!"
+    return result
 
 @app.route("/upd-row-page")
 def upd_row_page(dry = False):
@@ -128,15 +154,28 @@ def upd_row_page_upd(table, attribute, id, value, cursor):
     sqltype = cursor.fetchall()[0][0]
     caster = SQLTYPE_TO_CASTER[sqltype]
     
-    value = caster(value)
-    id = int(id)
+    try:
+        value = caster(value)
+    except (ValueError, TypeError) as e:
+        result["success"] = False
+        result["msg"] = f"Заданное значение атрибута \"{attribute}\" не соответствует его типу \"{SQLTYPE_TO_HUMAN[sqltype]}\"."
+        return result
     
-    query = f"UPDATE \'{table}\' SET \'{attribute}\' = ? WHERE id = ?;"
+    try:
+        id = int(id)
+    except (ValueError, TypeError) as e:
+        result["success"] = False
+        result["msg"] = f"Данный ID ({id}) не является целочисленным значением."
+        return result
+    
+    check_result = check_if_exists(table, id, cursor)
+    if not check_result["success"]:
+        return check_result
+    
+    query = f"UPDATE '{table}' SET '{attribute}' = ? WHERE id = ?;"
     try:
         cursor.execute(query, (value, id,))
     except (sql.IntegrityError, sql.OperationalError) as e:
-        print(str(e))
-        print(type(e))
         result["success"] = False
         result["msg"] = str(e)
     else:
@@ -176,21 +215,26 @@ def get_row_page_get(table, attribute, value, cursor):
     
     sqltype = cursor.fetchall()[0][0]
     caster = SQLTYPE_TO_CASTER[sqltype]
-    
-    value = caster(value)
+        
+    try:
+        value = caster(value)
+    except (ValueError, TypeError) as e:
+        result["success"] = False
+        result["msg"] = f"Заданное значение атрибута \"{attribute}\" не соответствует его типу \"{SQLTYPE_TO_HUMAN[sqltype]}\"."
+        return result
     
     query = f"SELECT * FROM {table} WHERE {attribute} = (?)"
     try:
         cursor.execute(query, (value,))
     except (sql.IntegrityError, sql.OperationalError) as e:
-        print(str(e))
-        print(type(e))
         result["success"] = False
         result["msg"] = str(e)
+        return result
     
     rows = cursor.fetchall()
     
     if len(rows) == 0:
+        result["success"] = False
         result["msg"] = "Ничего не было найдено!"
     else:
         result["rows"] = rows
@@ -209,6 +253,53 @@ def get_row_page_get_wrapper(dry = False):
         cur = con.cursor()
         cur.execute("PRAGMA foreign_keys = ON;")
         result = get_row_page_get(table, attribute, value, cur)
+        cur.close()
+    
+    if dry:
+        return result
+    return jsonify(result)
+
+@app.route("/del-row-page")
+def del_row_page(dry = False):
+    if dry:
+        return "del-row.html"
+    return render_template("del-row.html")
+
+def del_row_page_del(table, id, cursor):
+    result = { "success": True, "msg": "Успех!" }
+    
+    try:
+        id = int(id)
+    except (ValueError, TypeError) as e:
+        result["success"] = False
+        result["msg"] = f"Данный ID ({id}) не является целочисленным значением."
+        return result
+    
+    check_result = check_if_exists(table, id, cursor)
+    if not check_result["success"]:
+        return check_result
+        
+    query = f"DELETE FROM '{table}' WHERE id = ?;"
+    try:
+        cursor.execute(query, (id,))
+    except (sql.IntegrityError, sql.OperationalError) as e:
+        result["success"] = False
+        result["msg"] = str(e)
+    else:
+        cursor.connection.commit()
+    return result
+
+@app.route("/del-row-page/del", methods = ["POST"])
+def del_row_page_del_wrapper(dry = False):
+    req_dict = request.get_json()
+    
+    table = req_dict["table"]
+    id = req_dict["id"]
+    
+    with sql.connect(DB) as con:
+        cur = con.cursor()
+        cur.execute("PRAGMA foreign_keys = ON;")
+        result = del_row_page_del(table, id, cur)
         cur.close()
     
     if dry:

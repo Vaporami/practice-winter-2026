@@ -6,7 +6,7 @@ const btnUpdRow = document.querySelector('#btn-upd-row');
 const txtbxRowId = document.querySelector('#txtbx-row-id');
 const txtbxNewValue = document.querySelector('#txtbx-new-value');
 
-fillWithOptions(slctTable, await fetchTables());
+fillWithOptions(slctTable, await fetchTables(['place']));
 
 slctTable.addEventListener('change', (e) => onSlctTableChange(e.target));
 btnUpdRow.addEventListener('click', (e) => onBtnUpdRowClick(e.target));

@@ -10,7 +10,7 @@ document.querySelector('#btn-upd-row')
 
 document.querySelector('#btn-del-row')
   .addEventListener('click', function() {
-    // window.location.href = '/del-row-page';
+    window.location.href = '/del-row-page';
   });
 
 document.querySelector('#btn-get-row')

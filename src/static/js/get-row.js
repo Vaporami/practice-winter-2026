@@ -42,9 +42,11 @@ async function onBtnGetRowClick(btn) {
   });
 
   const data = await response.json()
-  const attrNames = await fetchTableAttributes(slctTable.value, true, true);
-  const rows = data.rows;
-  createView(attrNames, rows, document.querySelector('#div-view'));
   document.querySelector('#spn-notification')?.remove();
   createNotification(data, document.querySelector('#div-main'));
+  if (data.success) {
+    const attrNames = await fetchTableAttributes(slctTable.value, true, true);
+    const rows = data.rows;
+    createView(attrNames, rows, document.querySelector('#div-view'));
+  }
 }
