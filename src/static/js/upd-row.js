@@ -56,6 +56,10 @@ async function onBtnUpdRowClick(btn) {
   const data = await response.json();
 
   createNotification(data, divMain);
-  onSlctTableChange(slctTable);
+  if (data.success) {
+    const attrNames = await fetchTableAttributes(slctTable.value, true, true)
+    const rows = await fetchTableData(slctTable.value);
+    createView(attrNames, rows, document.querySelector('#div-view'));
+  }
 }
 
