@@ -12,6 +12,8 @@ export function fillWithOptions(select, values) {
 }
 
 export function createNotification(result, div) {
+  document.querySelector('#spn-notification')?.remove();
+
   const spn = document.createElement('span');
   spn.id = 'spn-notification';
   spn.classList.add('notification');

@@ -25,12 +25,27 @@ async function onSlctTableChange(slct) {
 async function onBtnUpdRowClick(btn) {
   console.log('onBtnUpdRowClick called!');
 
+  const divMain = document.querySelector('#div-main');
+
   const reqBody = { 
     'table': slctTable.value,
     'attribute': slctAttribute.value,
     'id': txtbxRowId.value,
     'value': txtbxNewValue.value
   };
+
+  if (reqBody.id === '' || reqBody.value === '') {
+    const notification = {
+      'success': false,
+      'msg': 'Не все поля заполнены.'
+    };
+    createNotification(notification, divMain)
+    return;
+  }
+
+  if (!confirm('Вы уверены, что хотите обновить данную запись?')) {
+    return;
+  }
 
   const response = await fetch('/upd-row-page/upd', {
     'method': 'POST',
@@ -40,8 +55,7 @@ async function onBtnUpdRowClick(btn) {
 
   const data = await response.json();
 
-  document.querySelector('#spn-notification')?.remove();
-  createNotification(data, document.querySelector('#div-main'));
+  createNotification(data, divMain);
   onSlctTableChange(slctTable);
 }
 

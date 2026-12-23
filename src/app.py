@@ -61,12 +61,11 @@ def fetch_table_data(dry = False):
     table = request.args.get("table")
     with sql.connect(DB) as con:
         cur = con.cursor()
-        cur.execute(f"SELECT * FROM \'{table}\' ORDER BY id;")
+        cur.execute(f"SELECT * FROM '{table}' ORDER BY id;")
         ret = { "data": cur.fetchall() }
     if dry:
         return ret
     return jsonify(ret)
-    
 
 @app.route("/add-row-page")
 def add_row_page(dry = False):

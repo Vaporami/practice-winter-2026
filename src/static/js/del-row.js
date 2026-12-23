@@ -19,12 +19,23 @@ async function onSlctTableChange(slct) {
 }
 
 async function onBtnDelRowClick(btn) {
+  const divMain = document.querySelector('#div-main');
+
   const reqBody = {
     'table': slctTable.value,
     'id': txtbxRowId.value,
   };
 
-  if (reqBody.id == '') {
+  if (reqBody.id === '') {
+    const notification = {
+      'success': false,
+      'msg': 'ID записи не был введен.'
+    };
+    createNotification(notification, divMain)
+    return;
+  }
+  
+  if (!confirm('Вы уверены, что хотите удалить данную запись?')) {
     return;
   }
 
@@ -36,7 +47,6 @@ async function onBtnDelRowClick(btn) {
 
   const data = await response.json();
 
-  document.querySelector('#spn-notification')?.remove();
-  createNotification(data, document.querySelector('#div-main'));
+  createNotification(data, divMain);
   onSlctTableChange(slctTable);
 }

@@ -31,7 +31,9 @@ async function onBtnGetRowClick(btn) {
   };
 
   if (reqBody.value === '') {
-    onSlctTableChange(slctTable);
+    const attrNames = await fetchTableAttributes(slctTable.value, true, true);
+    const rows = await fetchTableData(slctTable.value);
+    createView(attrNames, rows, document.querySelector('#div-view'));
     return;
   }
 
@@ -41,8 +43,7 @@ async function onBtnGetRowClick(btn) {
     'body': JSON.stringify(reqBody)
   });
 
-  const data = await response.json()
-  document.querySelector('#spn-notification')?.remove();
+  const data = await response.json();
   createNotification(data, document.querySelector('#div-main'));
   if (data.success) {
     const attrNames = await fetchTableAttributes(slctTable.value, true, true);

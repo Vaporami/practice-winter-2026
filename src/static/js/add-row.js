@@ -53,6 +53,7 @@ async function onBtnAddRowClick() {
   const txtbxs = document.querySelectorAll('.attribute');
   const chosenTable = slctTable.value;
   const reqBody = {'table': chosenTable, 'values': []};
+  const divMain = document.querySelector('#div-main');
 
   let isFilledFully = true;
 
@@ -75,7 +76,13 @@ async function onBtnAddRowClick() {
     });
     
     const data = await response.json();
-    document.querySelector('#div-main #spn-notification')?.remove();
-    createNotification(data, document.querySelector('#div-main'));
+    createNotification(data, dvMain);
+  } else {
+    const notification = { 
+      'success': false,
+      'msg': 'Не все поля были заполнены.' 
+    };
+    createNotification(notification, divMain);
+    return;
   }
 }
